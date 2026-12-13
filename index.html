@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArsaTeklif</title>
+<meta name="claude:search" content="Arsa sahiplerini ve kat malikleri ile müteahhitleri buluşturan bir uygulamanın deneme sürümü. Arsa sahibi arsa dosyası açar, müteahhitler aynı teklif formuyla kat karşılığı, kentsel dönüşüm ya da satış teklifi verir, teklifler yan yana karşılaştırılır ve her hissedar kendi payına düşeni görür. Telefon için tasarlanmış, e-posta ve şifreyle girilen bir web uygulaması.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap toprow">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27h26M6 27V15l6-5 6 5v12M18 27V9l8-4v22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 19h4M10 23h4M21 12h2M21 16h2M21 20h2" stroke="currentColor" stroke-width="2"/></svg><span>ArsaTeklif</span></div>
+    <div class="roles" id="roles" role="tablist" aria-label="Görünüm"></div>
+  </div>
+</header>
+<p class="demo wrap">İlk sürüm: arsa sahibi, müteahhit ve yöneticinin gerçek hesaplarla denemesi için.</p>
+<main id="main" class="wrap"><p>Yükleniyor…</p></main>
+<nav id="tabs" class="tabs"></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
