@@ -143,3 +143,103 @@ export function validateOffer(o, model) {
   if (!(n('months') > 0 && n('months') <= 120)) e.push('Teslim süresi 1 ile 120 ay arasında olmalı.');
   return e;
 }
+
+// ---------------------------------------------------------------- 1. aşama: eşleştirme, güven puanı, potansiyel
+
+const lowTr = (s) => String(s || '').toLocaleLowerCase('tr').trim();
+
+// Arsa ile müteahhit tercihlerinin uyumu (0-100) ve nedenleri. Boş tercih "hepsi" sayılır.
+export function matchScore(p, c) {
+  if (!p || !c) return { score: 0, reasons: [] };
+  const reasons = [];
+  let score = 0;
+  const cities = (c.workCities || []).map(lowTr).filter(Boolean);
+  if (!cities.length || cities.includes(lowTr(p.city))) { score += 30; if (cities.length) reasons.push(`${p.city} ilinde çalışıyor`); }
+  const area = Number(p.area);
+  const minOk = c.minM2 == null || c.minM2 === '' || area >= Number(c.minM2);
+  const maxOk = c.maxM2 == null || c.maxM2 === '' || area <= Number(c.maxM2);
+  if (minOk && maxOk) { score += 25; if (c.minM2 || c.maxM2) reasons.push('arsa büyüklüğü tercihine uygun'); }
+  const uses = c.useTypes || [];
+  if (!uses.length || uses.includes(p.useType)) { score += 20; if (uses.length) reasons.push('imar türü uygun'); }
+  const models = c.models || [];
+  if (!models.length || models.includes(p.model)) { score += 15; if (models.length) reasons.push(`${MODELS[p.model] || 'model'} yapıyor`); }
+  const est = potential(p).units;
+  if (c.capacityUnits && est && Number(c.capacityUnits) >= est) { score += 10; reasons.push('kapasitesi yeterli'); }
+  else if (!c.capacityUnits) score += 5;
+  return { score, reasons };
+}
+
+// Güven puanı (0-100): yönetici onayı, doğrulanmış projeler, değerlendirmeler ve faaliyet yılı.
+// Doğrulanmamış projeler az puan alır; puan yalnızca bir göstergedir.
+export function trustScore(c, projects = [], reviews = []) {
+  if (!c) return { score: 0, parts: [] };
+  const parts = [];
+  const add = (label, n) => { if (n > 0) parts.push({ label, n: Math.round(n) }); return n; };
+  let s = 0;
+  s += add('Belgeleri onaylı', c.status === 'onayli' ? 30 : 0);
+  const ver = projects.filter((p) => p.verified).length;
+  s += add('Doğrulanmış proje', Math.min(24, ver * 8));
+  s += add('Diğer projeler', Math.min(6, (projects.length - ver) * 2));
+  if (reviews.length) {
+    const avg = reviews.reduce((a, r) => a + Number(r.rating || 0), 0) / reviews.length;
+    s += add('Değerlendirmeler', Math.min(30, (avg / 5) * 30 * Math.min(1, reviews.length / 3)));
+  }
+  const years = Number(c.since) ? new Date().getFullYear() - Number(c.since) : 0;
+  s += add('Faaliyet yılı', Math.min(10, Math.max(0, years)));
+  return { score: Math.min(100, Math.round(s)), parts };
+}
+
+export function avgRating(reviews = []) {
+  if (!reviews.length) return null;
+  return Math.round((reviews.reduce((a, r) => a + Number(r.rating || 0), 0) / reviews.length) * 10) / 10;
+}
+
+export const POTENTIAL_NOTE =
+  'Bu hesap girilen imar bilgilerine göre yaklaşık bir ön değerlendirmedir. Resmi imar durumu, proje ya da belediye onayı değildir; kesin sonuç için belediyeden imar durumu belgesi ve mimari proje gerekir.';
+
+// Arsa potansiyeli: emsal alanı, taban alanı, tahmini daire sayısı ve sahibin payı.
+// Varsayımlar: satılabilir net alan emsalin yaklaşık %80'i, ortalama daire 120 m² (ticari için 80 m² birim).
+export function potential(p, opts = {}) {
+  const area = Number(p?.area) || 0;
+  const kaks = Number(p?.kaks) || 0;
+  const taks = Number(p?.taks) || 0;
+  const unitM2 = opts.unitM2 || (p?.useType === 'ticari' ? 80 : 120);
+  const netRatio = opts.netRatio || 0.8;
+  const emsal = area && kaks ? area * kaks : null;
+  const taban = area && taks ? area * taks : null;
+  const floorsCalc = emsal && taban ? Math.ceil(emsal / taban) : null;
+  const net = emsal ? emsal * netRatio : null;
+  const units = net ? Math.max(1, Math.floor(net / unitM2)) : null;
+  const ratio = Number(p?.expectedRatio) || null;
+  const ownerUnits = units && ratio ? Math.floor((units * ratio) / 100) : null;
+  return { emsal, taban, floorsCalc, net, units, unitM2, ownerUnits, ratio };
+}
+
+export const FINANCE_MODELS = { ozkaynak: 'Öz kaynak', banka_kredisi: 'Banka kredisi', on_satis: 'Ön satış', karma: 'Karma' };
+export const TAPU_TYPES = { mustakil: 'Müstakil', hisseli: 'Hisseli' };
+export const TAPU_STATUS = { tapulu: 'Arsa tapulu', kat_irtifakli: 'Kat irtifaklı', kat_mulkiyetli: 'Kat mülkiyetli', hisseli_tapu: 'Hisseli tapu', diger: 'Diğer' };
+export const COMPANY_TYPES = { sahis: 'Şahıs şirketi', limited: 'Limited şirket', anonim: 'Anonim şirket' };
+export const REPORT_REASONS = { sahte: 'Sahte ilan ya da profil', yanlis_bilgi: 'Yanlış bilgi', dolandiricilik: 'Dolandırıcılık şüphesi', hakaret: 'Hakaret ya da taciz', diger: 'Diğer' };
+
+// Kat karşılığı sözleşme taslağı (düz metin). Hukuki danışmanlık değildir.
+export function contractDraft(p, o, parties = {}) {
+  const d = (v) => (v ? String(v) : '…………');
+  return [
+    'KAT KARŞILIĞI İNŞAAT SÖZLEŞMESİ TASLAĞI',
+    '',
+    'Bu metin Arsa Teklif üzerinde kabul edilen teklife göre hazırlanmış bir ön taslaktır. Hukuki danışmanlık değildir. İmzadan önce avukat kontrolü önerilir; kat karşılığı sözleşmesi noterde düzenleme şeklinde yapılmalıdır.',
+    '',
+    `1. Arsa sahibi: ${d(parties.owner)}`,
+    `2. Yüklenici (müteahhit): ${d(parties.firm)}${parties.yetkiNo ? `, yetki belgesi no ${parties.yetkiNo}` : ''}`,
+    `3. Taşınmaz: ${d(p?.city)} ili, ${d(p?.district)} ilçesi, ${d(p?.hood)} mahallesi, ${d(p?.ada)} ada ${d(p?.parsel)} parsel, ${d(p?.area)} m²`,
+    `4. Paylaşım: arsa sahibine %${d(o?.ratio)} oranında, ${d(o?.ownerUnits)} bağımsız bölüm. Toplam ${d(o?.totalUnits)} bağımsız bölüm.`,
+    `5. Bağımsız bölümlerin nitelikleri: ${d(o?.unitType)}, yaklaşık ${d(o?.unitNet)} m² net. ${o?.unitDetails || ''}`.trim(),
+    o?.commercialShare ? `6. Ticari alan paylaşımı: ${o.commercialShare}` : '6. Ticari alan paylaşımı: …………',
+    `7. İnşaata başlama: ${d(o?.startDate)}. Teslim süresi: ruhsattan itibaren ${d(o?.months)} ay.`,
+    `8. Teminat: ${GUARANTEES[o?.guaranteeType] || d(o?.guaranteeType)} ${o?.guaranteeAmount ? fmtTL(Number(o.guaranteeAmount)) : ''}`.trim(),
+    `9. Kira yardımı: ${o?.rentAid ? fmtTL(Number(o.rentAid)) + ' / ay' : 'yok'}`,
+    `10. Finansman: ${FINANCE_MODELS[o?.financeModel] || '…………'}`,
+    `11. Teknik şartname: ${o?.techSpec || 'ekte'}`,
+    '12. Gecikme cezası, iş programı, tapu devri aşamaları, sigorta ve uyuşmazlık çözümü maddeleri taraflarca ve avukatla birlikte doldurulmalıdır.',
+  ].join('\n');
+}

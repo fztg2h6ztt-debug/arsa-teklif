@@ -57,3 +57,39 @@ test('form kontrolü', () => {
   assert.ok(validateOffer({}, 'satis').length);
   assert.deepEqual(validateOffer({ price: 5 }, 'satis'), []);
 });
+
+import { matchScore, trustScore, potential, contractDraft, avgRating } from '../calc.js';
+
+test('eşleştirme puanı', () => {
+  const p = { city: 'İstanbul', area: 1000, useType: 'konut', model: 'kat_karsiligi', kaks: 2 };
+  const c = { workCities: ['istanbul'], minM2: 500, maxM2: 2000, useTypes: ['konut'], models: ['kat_karsiligi'], capacityUnits: 50 };
+  assert.equal(matchScore(p, c).score, 100);
+  assert.ok(matchScore(p, c).reasons.length >= 4);
+  assert.ok(matchScore({ ...p, city: 'Ankara', area: 5000 }, c).score <= 45);
+  assert.equal(matchScore(p, {}).score, 95);
+});
+
+test('güven puanı', () => {
+  assert.equal(trustScore({ status: 'eksik' }).score, 0);
+  const t = trustScore({ status: 'onayli', since: new Date().getFullYear() - 20 },
+    [{ verified: true }, { verified: true }, { verified: false }], [{ rating: 5 }, { rating: 5 }, { rating: 5 }]);
+  assert.equal(t.score, 30 + 16 + 2 + 30 + 10);
+  assert.equal(avgRating([{ rating: 4 }, { rating: 5 }]), 4.5);
+  assert.equal(avgRating([]), null);
+});
+
+test('arsa potansiyeli', () => {
+  const r = potential({ area: 1000, kaks: 2, taks: 0.4, expectedRatio: 45 });
+  assert.equal(r.emsal, 2000);
+  assert.equal(r.taban, 400);
+  assert.equal(r.floorsCalc, 5);
+  assert.equal(r.units, 13); // 1600 / 120
+  assert.equal(r.ownerUnits, 5);
+  assert.equal(potential({ area: 1000 }).units, null);
+});
+
+test('sözleşme taslağı', () => {
+  const t = contractDraft({ city: 'İstanbul', district: 'Kadıköy', ada: '12', parsel: '3', area: 1000 }, { ratio: 45, ownerUnits: 5, months: 24 }, { owner: 'A', firm: 'F' });
+  assert.match(t, /12 ada 3 parsel/);
+  assert.match(t, /noterde/);
+});
