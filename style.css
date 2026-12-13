@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#5b6168,#9aa8ad);--line:light-dark(#dfe3e6,#24343a);--soft:light-dark(#f3f6f7,#131f23);--teal:light-dark(#0b5d63,#3fb3b9);--tealbg:light-dark(#e3f0f0,#12363a);--band:#0b5d63;--warn:light-dark(#8a5a00,#e0b25a);--warnbg:light-dark(#f7ecd6,#33280f);--bad:light-dark(#a3261a,#f08070);--badbg:light-dark(#f9e2df,#3a1a16)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0b1a2e,#e8edf5);--mut:light-dark(#4a5568,#a3aec2);--line:light-dark(#d9e0ec,#24304a);--soft:light-dark(#f1f4f9,#121b2e);--teal:light-dark(#13315c,#8fb0e0);--tealbg:light-dark(#e6ebf4,#16233d);--band:#0b2545;--gold:light-dark(#d4a72c,#e0b84a);--ongold:#1a1300;--warn:light-dark(#8a5a00,#e0b25a);--warnbg:light-dark(#f7ecd6,#33280f);--bad:light-dark(#a3261a,#f08070);--badbg:light-dark(#f9e2df,#3a1a16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
@@ -11,7 +11,7 @@ p{margin:.4em 0}
 .brand{display:flex;gap:8px;align-items:center;font:700 20px "Libre Caslon Text",Georgia,serif}.brand svg{width:28px;height:28px}
 .roles{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
 .roles button{border:0;background:none;color:#fff;font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:999px;min-height:38px;cursor:pointer}
-.roles button[aria-selected=true]{background:#fff;color:#0b5d63}
+.roles button[aria-selected=true]{background:#fff;color:#0b2545}
 .demo{font-size:13px;color:var(--mut);padding-block:8px;margin:0}
 .link{border:0;background:none;color:var(--teal);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .tabs{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
@@ -21,7 +21,8 @@ p{margin:.4em 0}
 .tabs:empty{display:none}
 button,input,select,textarea{font:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
-:root .btn{color:light-dark(#fff,#0d1416)}
+:root .btn{color:light-dark(#fff,#0b1220)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
 .btn.ghost{background:none;color:var(--teal)}
 .btn.danger{background:none;color:var(--bad);border-color:var(--bad)}
 .btn.small{min-height:36px;padding:0 12px;font-size:14px}
@@ -67,7 +68,7 @@ th{font-weight:600;color:var(--mut);font-size:13px;min-width:110px}
 .bar div{display:flex;align-items:center}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .seg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;font-weight:600;cursor:pointer;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0d1416)}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0b1220)}
 .msgs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .msg{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--soft)}
 .msg.me{align-self:flex-end;background:var(--tealbg)}
@@ -91,7 +92,7 @@ body.busy{cursor:progress}body.busy main{opacity:.6;pointer-events:none;transiti
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bell { position: relative; background: none; border: 0; color: inherit; width: 40px; height: 40px; cursor: pointer; margin-left: auto; }
 .bell svg { width: 24px; height: 24px; }
-.bell i { position: absolute; top: 2px; right: 0; background: #c2410c; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 18px; padding: 1px 4px; }
+.bell i { position: absolute; top: 2px; right: 0; background: var(--gold); color: var(--ongold); font-style: normal; font-size: 11px; font-weight: 700; border-radius: 9px; min-width: 18px; padding: 1px 4px; }
 .logo { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; background: var(--soft); margin-right: 10px; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 10px; }
 .checks label { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }

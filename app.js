@@ -533,8 +533,8 @@ function unlockAction(t) {
   const c = contractor(S.uid);
   if (!c) return '<p class="mut">Önce firma bilgilerinizi kaydedin.</p><button class="btn" data-tab="profile">Firmam’a git</button>';
   if (!c.yetkiNo) return '<p class="mut">Kilidi açmak için önce yetki belgesi numaranızı girin.</p><button class="btn" data-tab="profile">Yetki belgesini gir</button>';
-  if (S.trial.freeLeft > 0) return `<button class="btn" data-act="unlock" data-id="${t.id}">Ücretsiz aç (deneme, ${S.trial.freeLeft} hak kaldı)</button><p class="mut">Ücretsiz deneme ${esc(S.trial.endsText)} tarihine kadar.</p>`;
-  if (S.credits) return `<button class="btn" data-act="unlock" data-id="${t.id}">Kilidi aç (1 hakkınız kullanılır)</button><p class="mut">Kullanılmamış ${S.credits} kilit hakkınız var.</p>`;
+  if (S.trial.freeLeft > 0) return `<button class="btn gold" data-act="unlock" data-id="${t.id}">Ücretsiz aç (deneme, ${S.trial.freeLeft} hak kaldı)</button><p class="mut">Ücretsiz deneme ${esc(S.trial.endsText)} tarihine kadar.</p>`;
+  if (S.credits) return `<button class="btn gold" data-act="unlock" data-id="${t.id}">Kilidi aç (1 hakkınız kullanılır)</button><p class="mut">Kullanılmamış ${S.credits} kilit hakkınız var.</p>`;
   return `${!S.trial.approved ? '<p class="mut">Yetki belgeniz onaylanınca 15 gün boyunca 10 arsayı ücretsiz açabilirsiniz.</p>' : ''}
     <p class="mut">Kilidi Arsa Teklif iPhone uygulamasından açabilirsiniz. Orada aldığınız haklar burada da görünür.</p><button class="btn ghost" data-act="reload">Hakkımı aldım, yenile</button>`;
 }
@@ -1032,7 +1032,7 @@ function drawMap(L, el) {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(m);
   const group = [];
   for (const p of pts) {
-    const mk = p.approx ? L.circle([p.lat, p.lng], { radius: 700, color: '#0f766e', fillOpacity: 0.25 }) : L.marker([p.lat, p.lng]);
+    const mk = p.approx ? L.circle([p.lat, p.lng], { radius: 700, color: '#13315c', fillOpacity: 0.25 }) : L.marker([p.lat, p.lng]);
     mk.addTo(m).bindTooltip(p.title || '');
     if (p.id) mk.on('click', () => go('parcel', { id: p.id }));
     group.push([p.lat, p.lng]);
